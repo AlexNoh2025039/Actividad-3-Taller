@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda - Detalles de Venta</title>
+
+    <style>
+         body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+         table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: white;
+        }
+
+        table th {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 0.95em;
+        }
+
+        table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: middle;
+        }
+
+        table tr:hover {
+            background-color: #f1f5f9;
+        }
+
+         button, .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-crear { background-color: #16a34a; color: white; }
+        .btn-editar { background-color: #f59e0b; color: white; }
+        .btn-eliminar { background-color: #dc2626; color: white; }
+        .btn-buscar { background-color: #2563eb; color: white; }
+        .btn-secundario { background-color: #64748b; color: white; }
+
+        button:hover, .btn:hover {
+            opacity: 0.85;
+            color: white;
+        }
+
+         input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+         .subtotal-text {
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header-flex">
+        <h2 style="font-weight: 700; margin: 0;">Detalles de Ventas</h2>
+        <div style="display: flex; gap: 10px;">
+            <a th:href="@{/home}" class="btn btn-secundario">← Volver</a>
+            <a th:href="@{/detallesVenta/nuevo}" class="btn btn-crear">+ Nuevo Detalle</a>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <form th:action="@{/detallesVenta/buscar}" method="get" style="display: flex; gap: 10px; align-items: center;">
+            <label style="font-weight: bold; min-width: 150px;">ID Detalle:</label>
+            <input type="number" name="codigoDetalleVenta" placeholder="ID a buscar..." required style="flex-grow: 1;">
+            <button type="submit" class="btn btn-buscar">Buscar</button>
+            <a th:href="@{/detallesVenta}" class="btn btn-secundario">Ver todo</a>
+        </form>
+    </div>
+
+    <div th:if="${error}" style="background-color: #fee2e2; color: #991b1b; padding: 10px; border-radius: 5px; margin-bottom: 15px;" th:text="${error}"></div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Producto</th>
+                <th>Venta ID</th>
+                <th>Cantidad</th>
+                <th>Precio Unit.</th>
+                <th>Subtotal</th>
+                <th style="text-align: center;">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${detalleEncontrado}" style="background-color: #eff6ff;">
+                <td style="font-weight: bold;" th:text="${detalleEncontrado.codigoDetalleVenta}"></td>
+                <td th:text="${detalleEncontrado.productos.nombreProducto}"></td>
+                <td th:text="${detalleEncontrado.ventas.codigoVenta}"></td>
+                <td th:text="${detalleEncontrado.cantidad}"></td>
+                <td th:text="'Q' + ${detalleEncontrado.precioUnitario}"></td>
+                <td class="subtotal-text" th:text="'Q' + ${detalleEncontrado.subtotal}"></td>
+                <td style="text-align: center;">
+                    <a th:href="@{/detallesVenta/editar/{id}(id=${detalleEncontrado.codigoDetalleVenta})}" class="btn btn-editar">Editar</a>
+                </td>
+            </tr>
+
+            <tr th:each="d : ${detalle}" th:if="${detalleEncontrado == null}">
+                <td th:text="${d.codigoDetalleVenta}"></td>
+                <td th:text="${d.productos != null ? d.productos.nombreProducto : 'N/A'}"></td>
+                <td th:text="${d.ventas != null ? d.ventas.codigoVenta : 'N/A'}"></td>
+                <td th:text="${d.cantidad}"></td>
+                <td th:text="'Q' + ${d.precioUnitario}"></td>
+                <td class="subtotal-text" th:text="'Q' + ${d.subtotal}"></td>
+                <td style="text-align: center;">
+                    <div style="display: flex; gap: 5px; justify-content: center;">
+                        <a th:href="@{/detallesVenta/editar/{id}(id=${d.codigoDetalleVenta})}" class="btn btn-editar">Editar</a>
+                        <a th:href="@{/detallesVenta/eliminar/{id}(id=${d.codigoDetalleVenta})}"
+                           class="btn btn-eliminar"
+                           onclick="return confirm('¿Desea eliminar este detalle?')">Borrar</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

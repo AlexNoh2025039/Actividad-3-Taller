@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${modoEdicion} ? 'Actualizar Cliente' : 'Nuevo Cliente'"></title>
+
+    <style>
+         body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 2px 15px rgba(0,0,0,0.1);
+        }
+
+        h3 {
+            color: #1e3a8a;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .sub-text {
+            color: #64748b;
+            font-size: 0.9em;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+         .btn-crear {
+            background-color: #16a34a;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .btn-crear:hover {
+            opacity: 0.85;
+        }
+
+         label {
+            font-weight: bold;
+            color: #334155;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        input[readonly] {
+            background-color: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.8em;
+            margin-top: -12px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+         .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f8fafc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3 th:text="${modoEdicion} ? 'Editar Cliente' : 'Nuevo Registro'"></h3>
+    <p class="sub-text">Complete los datos de identificación y contacto del cliente</p>
+
+    <form th:action="${modoEdicion} ? @{/clientes/actualizar/{dpiCliente}(dpiCliente=${clientes.dpiCliente})} : @{/clientes/guardar}"
+          th:object="${clientes}" method="post">
+
+        <div>
+            <label>Número de DPI</label>
+            <input type="number" th:field="*{dpiCliente}"
+                   th:readonly="${modoEdicion}" placeholder="Ingrese los 13 dígitos del DPI">
+            <span class="error-msg" th:if="${#fields.hasErrors('dpiCliente')}" th:errors="*{dpiCliente}"></span>
+        </div>
+
+        <div style="display: flex; gap: 15px;">
+            <div style="flex: 1;">
+                <label>Nombres</label>
+                <input type="text" th:field="*{nombreCliente}" placeholder="Nombres del cliente">
+                <span class="error-msg" th:if="${#fields.hasErrors('nombreCliente')}" th:errors="*{nombreCliente}"></span>
+            </div>
+            <div style="flex: 1;">
+                <label>Apellidos</label>
+                <input type="text" th:field="*{apellidoCliente}" placeholder="Apellidos del cliente">
+                <span class="error-msg" th:if="${#fields.hasErrors('apellidoCliente')}" th:errors="*{apellidoCliente}"></span>
+            </div>
+        </div>
+
+        <div>
+            <label>Dirección Completa</label>
+            <input type="text" th:field="*{direccion}" placeholder="Ej. 5ta Avenida 3-12, Zona 1">
+            <span class="error-msg" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></span>
+        </div>
+
+        <div class="switch-container">
+            <input type="checkbox" th:field="*{estado}" id="estado" style="width: auto; margin: 0;">
+            <label for="estado" style="margin: 0; font-weight: bold; cursor: pointer;">Cliente Activo</label>
+        </div>
+
+        <button type="submit" class="btn-crear" th:text="${modoEdicion} ? 'Guardar Cambios' : 'Registrar Cliente'"></button>
+
+        <div style="text-align: center; margin-top: 15px;">
+            <a th:href="@{/clientes}" style="color: #64748b; text-decoration: none; font-size: 0.9em;">Cancelar y volver</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

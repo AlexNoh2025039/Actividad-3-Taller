@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda - Listado de Clientes</title>
+
+    <style>
+         body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+         table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: white;
+        }
+
+        table th {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 0.95em;
+        }
+
+        table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: middle;
+        }
+
+        table tr:hover {
+            background-color: #f1f5f9;
+        }
+
+         button, .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-crear { background-color: #16a34a; color: white; }
+        .btn-editar { background-color: #f59e0b; color: white; }
+        .btn-eliminar { background-color: #dc2626; color: white; }
+        .btn-buscar { background-color: #2563eb; color: white; }
+        .btn-secundario { background-color: #64748b; color: white; }
+
+        button:hover, .btn:hover {
+            opacity: 0.85;
+            color: white;
+        }
+
+         input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+         .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-active { background-color: #dcfce7; color: #166534; }
+        .status-inactive { background-color: #fee2e2; color: #991b1b; }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header-flex">
+        <h2 style="font-weight: 700; margin: 0;">Gestión de Clientes</h2>
+        <div style="display: flex; gap: 10px;">
+            <a th:href="@{/home}" class="btn btn-secundario">← Volver al Inicio</a>
+            <a th:href="@{/clientes/nuevo}" class="btn btn-crear">+ Nuevo Cliente</a>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <form th:action="@{/clientes/buscar}" method="get" style="display: flex; gap: 10px; align-items: center;">
+            <label style="font-weight: bold; min-width: 140px;">Buscar por DPI:</label>
+            <input type="number" name="dpiCliente" placeholder="Ingrese número de DPI..." required style="flex-grow: 1;">
+            <button type="submit" class="btn btn-buscar">Buscar</button>
+            <a th:href="@{/clientes}" class="btn btn-secundario">Limpiar</a>
+        </form>
+    </div>
+
+    <div th:if="${error}" style="background-color: #fef3c7; color: #92400e; padding: 10px; border-radius: 5px; margin-bottom: 15px;" th:text="${error}"></div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+            <tr>
+                <th>DPI</th>
+                <th>Nombre Completo</th>
+                <th>Dirección</th>
+                <th>Estado</th>
+                <th style="text-align: center;">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${clienteEncontrado}" style="background-color: #eff6ff;">
+                <td style="font-weight: bold;" th:text="${clienteEncontrado.dpiCliente}"></td>
+                <td th:text="${clienteEncontrado.nombreCliente} + ' ' + ${clienteEncontrado.apellidoCliente}"></td>
+                <td th:text="${clienteEncontrado.direccion}"></td>
+                <td>
+                        <span th:class="${clienteEncontrado.estado} ? 'status-badge status-active' : 'status-badge status-inactive'"
+                              th:text="${clienteEncontrado.estado} ? 'Activo' : 'Inactivo'"></span>
+                </td>
+                <td style="text-align: center;">
+                    <a th:href="@{/clientes/editar/{dpiCliente}(dpiCliente=${clienteEncontrado.dpiCliente})}" class="btn btn-editar">Editar</a>
+                </td>
+            </tr>
+
+            <tr th:each="c : ${clientes}" th:if="${clienteEncontrado == null}">
+                <td th:text="${c.dpiCliente}"></td>
+                <td style="font-weight: 600;" th:text="${c.nombreCliente} + ' ' + ${c.apellidoCliente}"></td>
+                <td th:text="${c.direccion}"></td>
+                <td>
+                        <span th:class="${c.estado} ? 'status-badge status-active' : 'status-badge status-inactive'"
+                              th:text="${c.estado} ? 'Activo' : 'Inactivo'"></span>
+                </td>
+                <td style="text-align: center;">
+                    <div style="display: flex; gap: 5px; justify-content: center;">
+                        <a th:href="@{/clientes/editar/{dpiCliente}(dpiCliente=${c.dpiCliente})}" class="btn btn-editar">Editar</a>
+                        <a th:href="@{/clientes/eliminar/{dpiCliente}(dpiCliente=${c.dpiCliente})}"
+                           sec:authorize="hasRole('ADMIN')"
+                           class="btn btn-eliminar"
+                           onclick="return confirm('¿Está seguro de eliminar este cliente?')">Borrar</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

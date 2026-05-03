@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda - Gestión de Usuarios</title>
+
+    <style>
+         body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+         table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: white;
+        }
+
+        table th {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 0.95em;
+        }
+
+        table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: middle;
+        }
+
+        table tr:hover {
+            background-color: #f1f5f9;
+        }
+
+         button, .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-crear { background-color: #16a34a; color: white; }
+        .btn-editar { background-color: #f59e0b; color: white; }
+        .btn-eliminar { background-color: #dc2626; color: white; }
+        .btn-buscar { background-color: #2563eb; color: white; }
+        .btn-secundario { background-color: #64748b; color: white; }
+
+        button:hover, .btn:hover {
+            opacity: 0.85;
+            color: white;
+        }
+
+         input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+         .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .role-admin { background-color: #1e3a8a; color: white; }
+        .role-user { background-color: #e2e8f0; color: #475569; }
+
+        .status-active { color: #16a34a; font-weight: bold; }
+        .status-inactive { color: #dc2626; font-weight: bold; }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header-flex">
+        <h2>Control de Usuarios</h2>
+        <div>
+            <a th:href="@{/home}" class="btn btn-secundario">← Volver a Home</a>
+            <a th:href="@{/usuarios/nuevo}" class="btn btn-crear">+ Nuevo Usuario</a>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <form th:action="@{/usuarios/buscar}" method="get" style="display: flex; gap: 10px; align-items: center;">
+            <label style="font-weight: bold;">ID de usuario:</label>
+            <input type="number" name="codigoUsuario" placeholder="Buscar por ID..." required style="flex-grow: 1;">
+            <button type="submit" class="btn btn-buscar">Buscar</button>
+            <a th:href="@{/usuarios}" class="btn btn-secundario">Ver Todos</a>
+        </form>
+    </div>
+
+    <div th:if="${error}" style="background-color: #fee2e2; color: #991b1b; padding: 10px; border-radius: 5px; margin-bottom: 15px;" th:text="${error}"></div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th style="text-align: center;">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${usuarioEncontrado}" style="background-color: #eff6ff;">
+                <td style="font-weight: bold;" th:text="${usuarioEncontrado.codigoUsuario}"></td>
+                <td th:text="${usuarioEncontrado.username}"></td>
+                <td th:text="${usuarioEncontrado.email}"></td>
+                <td>
+                        <span th:class="${usuarioEncontrado.rol == 'ADMIN'} ? 'badge role-admin' : 'badge role-user'"
+                              th:text="${usuarioEncontrado.rol}"></span>
+                </td>
+                <td th:class="${usuarioEncontrado.estado} ? 'status-active' : 'status-inactive'"
+                    th:text="${usuarioEncontrado.estado} ? '● Activo' : '● Inactivo'"></td>
+                <td style="text-align: center;">
+                    <a th:href="@{/usuarios/editar/{codigoUsuario}(codigoUsuario=${usuarioEncontrado.codigoUsuario})}" class="btn btn-editar">Editar</a>
+                </td>
+            </tr>
+
+            <tr th:each="u : ${usuarios}" th:if="${usuarioEncontrado == null}">
+                <td th:text="${u.codigoUsuario}"></td>
+                <td style="font-weight: 600;" th:text="${u.username}"></td>
+                <td th:text="${u.email}"></td>
+                <td>
+                        <span th:class="${u.rol == 'ADMIN'} ? 'badge role-admin' : 'badge role-user'"
+                              th:text="${u.rol}"></span>
+                </td>
+                <td th:class="${u.estado} ? 'status-active' : 'status-inactive'"
+                    th:text="${u.estado} ? '● Activo' : '● Inactivo'"></td>
+                <td style="text-align: center;">
+                    <div style="display: flex; gap: 5px; justify-content: center;">
+                        <a th:href="@{/usuarios/editar/{codigoUsuario}(codigoUsuario=${u.codigoUsuario})}" class="btn btn-editar">Editar</a>
+                        <a th:href="@{/usuarios/eliminar/{codigoUsuario}(codigoUsuario=${u.codigoUsuario})}"
+                           sec:authorize="hasRole('ADMIN')"
+                           class="btn btn-eliminar"
+                           onclick="return confirm('¿Está seguro de eliminar esta cuenta?')">Borrar</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${modoEdicion} ? 'Editar Producto' : 'Nuevo Producto'"></title>
+
+    <style>
+         body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: auto;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h3 {
+            color: #1e3a8a;
+            margin-bottom: 5px;
+        }
+
+        .sub-text {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 25px;
+        }
+
+         .btn-crear {
+            background-color: #16a34a;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .btn-crear:hover {
+            opacity: 0.85;
+        }
+
+         input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        input[readonly] {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+            display: block;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 0.85em;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+         .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3 th:text="${modoEdicion} ? 'Actualizar Producto' : 'Nuevo Producto'"></h3>
+    <p class="sub-text">Gestione la información técnica y comercial del producto</p>
+
+    <form th:action="${modoEdicion} ? @{/productos/actualizar/{codigoProducto}(codigoProducto=${productos.codigoProducto})} : @{/productos/guardar}"
+          th:object="${productos}" method="post">
+
+        <div th:if="${modoEdicion}">
+            <label>Código de Producto</label>
+            <input type="text" th:field="*{codigoProducto}" readonly>
+        </div>
+
+        <div>
+            <label>Nombre del Producto</label>
+            <input type="text" th:field="*{nombreProducto}" placeholder="Ej. Computadora Laptop">
+            <span class="error" th:if="${#fields.hasErrors('nombreProducto')}" th:errors="*{nombreProducto}"></span>
+        </div>
+
+        <div style="display: flex; gap: 20px;">
+            <div style="flex: 1;">
+                <label>Precio de Venta (Q)</label>
+                <input type="number" step="0.01" th:field="*{precio}" placeholder="0.00">
+                <span class="error" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></span>
+            </div>
+            <div style="flex: 1;">
+                <label>Existencia (Stock)</label>
+                <input type="number" th:field="*{stock}" placeholder="1">
+                <span class="error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></span>
+            </div>
+        </div>
+
+        <div class="switch-container">
+            <input type="checkbox" th:field="*{estado}" id="estadoSwitch" style="width: auto; margin: 0;">
+            <label for="estadoSwitch" style="margin: 0; font-weight: normal; cursor: pointer;">Producto disponible para venta</label>
+        </div>
+
+        <button type="submit" class="btn-crear" th:text="${modoEdicion} ? 'Guardar Cambios' : 'Registrar Producto'"></button>
+
+        <div style="text-align: center; margin-top: 15px;">
+            <a th:href="@{/productos}" style="color: #666; text-decoration: none; font-size: 0.9em;">Regresar al inventario</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
